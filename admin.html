@@ -1,723 +1,487 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="robots" content="noindex, nofollow" />
-  <title>Admin Panel — PickHub Finds</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
-          colors: {
-            brand: {
-              DEFAULT: '#ff4747',
-              hover: '#e63939',
-              light: '#fff1f1',
-            },
-          },
-        },
-      },
-    };
-  </script>
+  <title>PickHub Finds — Curated Affiliate Storefront</title>
   <style>
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand span { color: var(--accent); }
+    .search {
+      flex: 1 1 240px;
+      max-width: 420px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 8px;
+    }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.3rem); }
+    .hero p { margin: 0; color: var(--muted); max-width: 66ch; }
+    .filters {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--text);
+      color: #fff;
+      border-color: var(--text);
+    }
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 18px 40px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .slider {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: #e2e8f0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+    .slider img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+    }
+    .placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .counter {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(15, 23, 42, 0.68);
+      color: #fff;
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .nav-btn.prev { left: 8px; }
+    .nav-btn.next { right: 8px; }
+    .dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+    }
+    .dot.active { background: #fff; transform: scale(1.2); }
+    .body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .title { margin: 0; font-size: 1.02rem; }
+    .desc { margin: 0; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: auto; padding-top: 4px; }
+    .price { font-weight: 800; font-size: 1.08rem; }
+    .compare { font-size: 0.85rem; color: var(--muted); text-decoration: line-through; }
+    .cta {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 6px;
+    }
+    .cta:hover { background: var(--accent-hover); }
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.88rem;
+      padding: 20px 18px;
+    }
+    .footer-inner { max-width: 1120px; margin: 0 auto; }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
-
-  <!-- ==================== PIN LOGIN SCREEN ==================== -->
-  <section id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-200/60 p-7 text-center animate-fade-in">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-brand flex items-center justify-center shadow-sm shadow-brand/30 mb-4">
-        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-        </svg>
-      </div>
-      <h1 class="text-xl font-extrabold text-slate-900">PickHub Admin</h1>
-      <p class="text-sm text-slate-500 mt-1">Enter your PIN to manage products.</p>
-
-      <form id="loginForm" class="mt-6 space-y-4">
-        <input
-          type="password"
-          id="pinInput"
-          inputmode="numeric"
-          placeholder="Enter PIN (default: 1234)"
-          required
-          class="w-full px-4 py-3 text-center text-lg font-bold tracking-[0.35em] bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15"
-        />
-        <p id="loginError" class="hidden text-xs font-semibold text-red-600">Incorrect PIN. Please try again.</p>
-        <button
-          type="submit"
-          class="w-full py-3 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-sm shadow-brand/25 transition-all active:scale-[0.98] cursor-pointer"
-        >
-          Unlock Dashboard
-        </button>
-      </form>
-      <a href="index.html" class="inline-block mt-5 text-xs font-semibold text-slate-400 hover:text-slate-700 transition-colors">
-        &larr; Back to Public Storefront
-      </a>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">PickHub <span>Finds</span></div>
+      <input id="searchInput" class="search" type="search" placeholder="Search toys, hobbies, appliances, tech, lighting..." aria-label="Search products" />
     </div>
+  </header>
+
+  <section class="hero">
+    <h1>Curated AliExpress Finds</h1>
+    <p>Practical picks across toys, hobbies, home appliances, computers, and lighting. Swipe or use the arrows on any card to browse multiple photos.</p>
   </section>
 
-  <!-- ==================== ADMIN DASHBOARD ==================== -->
-  <div id="dashboard" class="hidden min-h-screen flex flex-col">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-brand flex items-center justify-center">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-            </svg>
-          </div>
-          <span class="font-extrabold text-slate-900">PickHub <span class="text-brand">Admin</span></span>
-        </div>
+  <div class="filters" id="filters"></div>
 
-        <div class="flex items-center gap-2">
-          <a
-            href="index.html"
-            target="_blank"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-full transition-colors"
-          >
-            View Store
-          </a>
-          <button
-            type="button"
-            id="lockBtn"
-            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-          >
-            Lock
-          </button>
-        </div>
-      </div>
-    </header>
+  <main>
+    <div class="grid" id="grid"></div>
+  </main>
 
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 space-y-6">
-      <!-- Action Bar -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Product Manager</h1>
-          <p id="totalCount" class="text-sm text-slate-500 mt-0.5">Loading products...</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="addNewBtn"
-            class="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-full shadow-sm shadow-brand/25 transition-all active:scale-95 cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            Add Product
-          </button>
-          <button
-            type="button"
-            id="exportCopyBtn"
-            class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-full transition-colors cursor-pointer"
-          >
-            Copy JSON
-          </button>
-          <button
-            type="button"
-            id="exportDownloadBtn"
-            class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-full transition-colors cursor-pointer"
-          >
-            Download products.json
-          </button>
-          <label class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-full transition-colors cursor-pointer">
-            Import JSON
-            <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
-          </label>
-          <button
-            type="button"
-            id="resetDefaultsBtn"
-            class="px-4 py-2.5 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 rounded-full transition-colors cursor-pointer"
-          >
-            Reset to Defaults
-          </button>
-        </div>
-      </div>
-
-      <!-- Publish Note -->
-      <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed">
-        <strong>How to publish changes live on GitHub / Vercel:</strong> Edits made here save instantly to this browser's <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">localStorage</code> so you can preview them in <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>. To make them live for <strong>all visitors</strong>, click <strong>Download products.json</strong> (or <strong>Copy JSON</strong>) and upload/commit that file as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">products.json</code> in the same GitHub folder as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>. Vercel will auto-deploy it!
-      </div>
-
-      <!-- Products List -->
-      <div id="adminProductList" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Populated by JS -->
-      </div>
-    </main>
-  </div>
-
-  <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
-  <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
-      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
-        <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Edit Product</h2>
-        <button
-          type="button"
-          id="closeModalBtn"
-          class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <form id="productForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
-        <input type="hidden" id="editId" />
-
-        <!-- Live Image Preview + Remove Image -->
-        <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <img
-            id="imagePreview"
-            src="https://placehold.co/400x300/475569/FFFFFF?text=No+Image"
-            alt="Preview"
-            class="w-24 h-20 rounded-lg object-cover bg-slate-200 shrink-0"
-          />
-          <div class="flex-1 min-w-0">
-            <label for="prodImage" class="block text-xs font-semibold text-slate-700 mb-1">Image URL</label>
-            <input
-              type="url"
-              id="prodImage"
-              placeholder="https://example.com/image.jpg"
-              class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-brand"
-            />
-            <button
-              type="button"
-              id="removeImageBtn"
-              class="mt-1.5 text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
-            >
-              Remove Image
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <label for="prodTitle" class="block text-xs font-semibold text-slate-700 mb-1">Product Title *</label>
-          <input
-            type="text"
-            id="prodTitle"
-            required
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
-          />
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="col-span-2">
-            <label for="prodCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
-            <select
-              id="prodCategory"
-              required
-              class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-brand"
-            >
-              <option value="Toys">Toys</option>
-              <option value="Hobbies">Hobbies</option>
-              <option value="Home Appliances">Home Appliances</option>
-              <option value="Computers">Computers</option>
-              <option value="Lighting">Lighting</option>
-            </select>
-          </div>
-          <div>
-            <label for="prodPrice" class="block text-xs font-semibold text-slate-700 mb-1">Price ($) *</label>
-            <input
-              type="number"
-              id="prodPrice"
-              required
-              min="0.01"
-              step="0.01"
-              class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand"
-            />
-          </div>
-          <div>
-            <label for="prodOriginalPrice" class="block text-xs font-semibold text-slate-700 mb-1">Orig. Price</label>
-            <input
-              type="number"
-              id="prodOriginalPrice"
-              min="0.01"
-              step="0.01"
-              class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand"
-            />
-          </div>
-        </div>
-
-        <div>
-          <label for="prodRating" class="block text-xs font-semibold text-slate-700 mb-1">Star Rating (1.0 - 5.0)</label>
-          <input
-            type="number"
-            id="prodRating"
-            min="1"
-            max="5"
-            step="0.1"
-            value="4.8"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand"
-          />
-        </div>
-
-        <div>
-          <label for="prodDescription" class="block text-xs font-semibold text-slate-700 mb-1">Short Description *</label>
-          <textarea
-            id="prodDescription"
-            required
-            rows="2"
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand resize-none"
-          ></textarea>
-        </div>
-
-        <div>
-          <label for="prodLink" class="block text-xs font-semibold text-slate-700 mb-1">AliExpress Affiliate Link *</label>
-          <input
-            type="url"
-            id="prodLink"
-            required
-            placeholder="https://s.click.aliexpress.com/e/..."
-            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand"
-          />
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
-          <button
-            type="button"
-            id="cancelModalBtn"
-            class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="px-5 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-full shadow-sm shadow-brand/25 transition-all active:scale-95 cursor-pointer"
-          >
-            Save Changes
-          </button>
-        </div>
-      </form>
+  <footer>
+    <div class="footer-inner">
+      Affiliate disclosure: Some outbound links on this site are affiliate links, meaning we may earn a commission at no extra cost to you.
     </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg items-center gap-2">
-    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-    </svg>
-    <span id="toastMessage">Saved!</span>
-  </div>
+  </footer>
 
   <script>
-    // Change your admin PIN here
-    const ADMIN_PIN = '1234';
-    const STORAGE_KEY = 'pickhub_products_v2';
+    const STORAGE_KEY = 'pickhub_products_v3';
+    const CATEGORIES = ['All', 'Toys', 'Hobbies', 'Home Appliances', 'Computers', 'Lighting'];
 
     const DEFAULT_PRODUCTS = [
-      {
-        id: 'sample-1',
-        title: 'STEM 100-Piece Magnetic Building Tiles Set',
-        category: 'Toys',
-        price: 26.99,
-        originalPrice: 41.50,
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80',
-        description: 'Colorful translucent magnetic blocks that boost spatial creativity and screen-free play for kids.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-2',
-        title: 'Portable Mini Espresso Maker for Travel & Camping',
-        category: 'Home Appliances',
-        price: 34.49,
-        originalPrice: 54.99,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80',
-        description: 'Compact USB-rechargeable espresso brewer compatible with ground coffee and capsules anywhere.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-3',
-        title: 'Wireless RGB Mechanical Keyboard (75% Hot-Swap)',
-        category: 'Computers',
-        price: 48.90,
-        originalPrice: 79.00,
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
-        description: 'Tactile gasket-mounted keyboard with Bluetooth 5.1, 2.4GHz dongle, and smooth pre-lubed switches.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-4',
-        title: 'Sunset Projection LED Floor Lamp with Remote',
-        category: 'Lighting',
-        price: 16.75,
-        originalPrice: 28.00,
-        rating: 4.7,
-        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
-        description: 'Create warm golden-hour ambiance in bedrooms, studios, or living rooms with 16 vibrant color modes.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-5',
-        title: 'DIY Miniature Wooden Book Nook Craft Kit',
-        category: 'Hobbies',
-        price: 29.95,
-        originalPrice: 44.00,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80',
-        description: 'Detailed laser-cut bookshelf diorama kit with touch-activated warm LEDs for relaxing weekend builds.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-6',
-        title: 'Ultrasonic Cordless Handheld Desk Vacuum',
-        category: 'Home Appliances',
-        price: 19.99,
-        originalPrice: 32.99,
-        rating: 4.6,
-        image: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80',
-        description: 'Powerful pocket-sized suction cleaner ideal for keyboards, car interiors, and quick kitchen crumbs.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-7',
-        title: '4K Dual-Display USB-C Aluminum Docking Hub',
-        category: 'Computers',
-        price: 27.50,
-        originalPrice: 45.00,
-        rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=800&q=80',
-        description: '8-in-1 sleek hub featuring 100W PD pass-through charging, Dual HDMI, SD card reader, and Gigabit LAN.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
-      {
-        id: 'sample-8',
-        title: 'Smart Monitor Light Bar with Wireless Dimmer',
-        category: 'Lighting',
-        price: 31.20,
-        originalPrice: 52.00,
-        rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
-        description: 'No-glare asymmetric LED desk lamp that clips onto your monitor to reduce eye strain during late work.',
-        affiliateUrl: 'https://www.aliexpress.com/',
-      },
+      { id: 'p1', title: 'Magnetic Building Tiles Set', category: 'Toys', price: '$26.99', compareAt: '$39.99', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Translucent STEM tiles for creative 3D builds.' },
+      { id: 'p2', title: 'Precision Hobby Craft Toolkit', category: 'Hobbies', price: '$18.40', compareAt: '$27.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Trimming blades, tweezers, and sanding sticks for model kits.' },
+      { id: 'p3', title: 'Cordless Desk & Counter Vacuum', category: 'Home Appliances', price: '$15.90', compareAt: '$24.50', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Compact USB-rechargeable suction for crumbs and dust.' },
+      { id: 'p4', title: 'Low-Profile Wireless Keyboard', category: 'Computers', price: '$32.00', compareAt: '$45.00', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Quiet dual-mode typing deck for laptops and tablets.' },
+      { id: 'p5', title: 'Asymmetric Monitor Light Bar', category: 'Lighting', price: '$24.99', compareAt: '$38.00', rating: '4.9', images: [], url: 'https://www.aliexpress.com', description: 'Glare-free desk illumination with stepless dimming.' },
+      { id: 'p6', title: 'Mini Desk Air Purifier', category: 'Home Appliances', price: '$21.50', compareAt: '$31.00', rating: '4.5', images: [], url: 'https://www.aliexpress.com', description: 'Whisper-quiet filtration for workspaces and bedrooms.' },
+      { id: 'p7', title: 'Aluminum Laptop Riser Stand', category: 'Computers', price: '$19.25', compareAt: '$29.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Ergonomic angle with open airflow underneath.' },
+      { id: 'p8', title: 'Rechargeable Sunset Projection Lamp', category: 'Lighting', price: '$13.80', compareAt: '$22.00', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Warm ambient glow for shelves, studios, and bedrooms.' }
     ];
 
-    let products = [];
-
-    // Elements
-    const loginScreen = document.getElementById('loginScreen');
-    const dashboard = document.getElementById('dashboard');
-    const loginForm = document.getElementById('loginForm');
-    const pinInput = document.getElementById('pinInput');
-    const loginError = document.getElementById('loginError');
-    const lockBtn = document.getElementById('lockBtn');
-
-    const adminProductList = document.getElementById('adminProductList');
-    const totalCount = document.getElementById('totalCount');
-
-    const addNewBtn = document.getElementById('addNewBtn');
-    const exportCopyBtn = document.getElementById('exportCopyBtn');
-    const exportDownloadBtn = document.getElementById('exportDownloadBtn');
-    const importJsonInput = document.getElementById('importJsonInput');
-    const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
-
-    const productModal = document.getElementById('productModal');
-    const modalTitle = document.getElementById('modalTitle');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const cancelModalBtn = document.getElementById('cancelModalBtn');
-    const productForm = document.getElementById('productForm');
-
-    const editIdEl = document.getElementById('editId');
-    const prodImageEl = document.getElementById('prodImage');
-    const imagePreviewEl = document.getElementById('imagePreview');
-    const removeImageBtn = document.getElementById('removeImageBtn');
-
-    const toastEl = document.getElementById('toast');
-    const toastMessageEl = document.getElementById('toastMessage');
-
-    const FALLBACK_IMG = 'https://placehold.co/400x300/475569/FFFFFF?text=No+Image';
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+    function normalizeProduct(p, idx) {
+      const imgs = Array.isArray(p.images)
+        ? p.images.filter(Boolean)
+        : (p.image ? [p.image] : []);
+      return {
+        id: p.id || `p${idx + 1}`,
+        title: p.title || 'Untitled Product',
+        category: CATEGORIES.includes(p.category) ? p.category : 'Hobbies',
+        price: p.price || '',
+        compareAt: p.compareAt || '',
+        rating: p.rating || '',
+        images: imgs,
+        url: p.url || 'https://www.aliexpress.com',
+        description: p.description || ''
+      };
     }
 
-    function showToast(msg) {
-      toastMessageEl.textContent = msg;
-      toastEl.classList.remove('hidden');
-      toastEl.classList.add('flex');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-        toastEl.classList.remove('flex');
-      }, 2800);
-    }
-
-    function loadProducts() {
+    function readStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            products = parsed;
-            return;
-          }
-        }
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length ? parsed.map(normalizeProduct) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    let products = readStorage() || DEFAULT_PRODUCTS.map(normalizeProduct);
+    let activeCategory = 'All';
+    let searchQuery = '';
+    const slideIndex = {}; // productId -> current slide index
+
+    function saveStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
       } catch (err) {
-        console.error(err);
+        console.warn('Could not save to localStorage (images may be too large):', err);
       }
-      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     }
 
-    function saveProducts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
     }
 
-    function updatePreviewImage(url) {
-      imagePreviewEl.src = url && url.trim() ? url.trim() : FALLBACK_IMG;
-    }
-
-    imagePreviewEl.addEventListener('error', () => {
-      imagePreviewEl.src = FALLBACK_IMG;
-    });
-
-    prodImageEl.addEventListener('input', (e) => {
-      updatePreviewImage(e.target.value);
-    });
-
-    removeImageBtn.addEventListener('click', () => {
-      prodImageEl.value = '';
-      updatePreviewImage('');
-      showToast('Image URL cleared.');
-    });
-
-    function renderAdminList() {
-      totalCount.textContent = `${products.length} ${products.length === 1 ? 'product' : 'products'} in catalog`;
-
-      if (products.length === 0) {
-        adminProductList.innerHTML = `
-          <div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center">
-            <p class="text-slate-500 font-medium">No products yet. Click <strong>Add Product</strong> to create one.</p>
-          </div>
-        `;
-        return;
-      }
-
-      adminProductList.innerHTML = products.map((item) => {
-        const imgSrc = item.image && item.image.trim() ? item.image.trim() : FALLBACK_IMG;
-        return `
-          <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm hover:border-slate-300 transition-colors">
-            <img
-              src="${escapeHtml(imgSrc)}"
-              alt="${escapeHtml(item.title)}"
-              onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
-              class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0"
-            />
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(item.category)}</span>
-                <span class="text-xs font-bold text-slate-900">$${Number(item.price).toFixed(2)}</span>
-              </div>
-              <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
-              <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.description)}</p>
-              <div class="flex items-center gap-2 mt-2.5">
-                <button
-                  type="button"
-                  data-edit-id="${escapeHtml(item.id)}"
-                  class="edit-btn px-3 py-1 rounded-lg text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors cursor-pointer"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  data-delete-id="${escapeHtml(item.id)}"
-                  class="delete-btn px-3 py-1 rounded-lg text-xs font-semibold bg-red-50 text-red-600 hover:bg-red-100 transition-colors cursor-pointer"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      adminProductList.querySelectorAll('.edit-btn').forEach((btn) => {
-        btn.addEventListener('click', () => openEditModal(btn.dataset.editId));
-      });
-
-      adminProductList.querySelectorAll('.delete-btn').forEach((btn) => {
+    function renderFilters() {
+      const el = document.getElementById('filters');
+      el.innerHTML = CATEGORIES.map((cat) =>
+        `<button class="pill ${cat === activeCategory ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+      ).join('');
+      el.querySelectorAll('.pill').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const id = btn.dataset.deleteId;
-          products = products.filter((p) => p.id !== id);
-          saveProducts();
-          renderAdminList();
-          showToast('Product deleted.');
+          activeCategory = btn.dataset.cat;
+          renderFilters();
+          renderGrid();
         });
       });
     }
 
-    function openAddModal() {
-      modalTitle.textContent = 'Add New Product';
-      editIdEl.value = '';
-      productForm.reset();
-      document.getElementById('prodRating').value = '4.8';
-      updatePreviewImage('');
-      productModal.classList.remove('hidden');
-      productModal.classList.add('flex');
+    function setSlide(productId, nextIdx, total) {
+      if (!total) return;
+      slideIndex[productId] = ((nextIdx % total) + total) % total;
+      renderGrid();
     }
 
-    function openEditModal(id) {
-      const item = products.find((p) => p.id === id);
-      if (!item) return;
-      modalTitle.textContent = 'Edit Product';
-      editIdEl.value = item.id;
-      document.getElementById('prodTitle').value = item.title || '';
-      document.getElementById('prodCategory').value = item.category || 'Toys';
-      document.getElementById('prodPrice').value = item.price ?? '';
-      document.getElementById('prodOriginalPrice').value = item.originalPrice ?? '';
-      document.getElementById('prodRating').value = item.rating ?? 4.8;
-      prodImageEl.value = item.image || '';
-      updatePreviewImage(item.image || '');
-      document.getElementById('prodDescription').value = item.description || '';
-      document.getElementById('prodLink').value = item.affiliateUrl || '';
-      productModal.classList.remove('hidden');
-      productModal.classList.add('flex');
-    }
+    function renderGrid() {
+      const grid = document.getElementById('grid');
+      const q = searchQuery.trim().toLowerCase();
 
-    function closeModal() {
-      productModal.classList.add('hidden');
-      productModal.classList.remove('flex');
-    }
+      const filtered = products.filter((p) => {
+        const catOk = activeCategory === 'All' || p.category === activeCategory;
+        const textOk = !q || `${p.title} ${p.category} ${p.description}`.toLowerCase().includes(q);
+        return catOk && textOk;
+      });
 
-    addNewBtn.addEventListener('click', openAddModal);
-    closeModalBtn.addEventListener('click', closeModal);
-    cancelModalBtn.addEventListener('click', closeModal);
-    productModal.addEventListener('click', (e) => {
-      if (e.target === productModal) closeModal();
-    });
-
-    productForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = editIdEl.value.trim();
-      const originalRaw = document.getElementById('prodOriginalPrice').value;
-
-      const payload = {
-        id: id || 'prod-' + Date.now(),
-        title: document.getElementById('prodTitle').value.trim(),
-        category: document.getElementById('prodCategory').value,
-        price: parseFloat(document.getElementById('prodPrice').value),
-        originalPrice: originalRaw ? parseFloat(originalRaw) : null,
-        rating: parseFloat(document.getElementById('prodRating').value) || 4.8,
-        image: prodImageEl.value.trim(),
-        description: document.getElementById('prodDescription').value.trim(),
-        affiliateUrl: document.getElementById('prodLink').value.trim(),
-      };
-
-      if (id) {
-        const idx = products.findIndex((p) => p.id === id);
-        if (idx !== -1) products[idx] = payload;
-        showToast('Product updated!');
-      } else {
-        products.unshift(payload);
-        showToast('Product added!');
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="color:var(--muted);">No matching products found.</p>';
+        return;
       }
 
-      saveProducts();
-      renderAdminList();
-      closeModal();
-    });
+      grid.innerHTML = filtered.map((p) => {
+        const imgs = p.images || [];
+        const total = imgs.length;
+        const idx = total ? (((slideIndex[p.id] || 0) % total) + total) % total : 0;
 
-    // Export: Copy JSON
-    exportCopyBtn.addEventListener('click', () => {
-      const jsonText = JSON.stringify(products, null, 2);
-      const ta = document.createElement('textarea');
-      ta.value = jsonText;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast('JSON copied to clipboard!');
-    });
+        const mediaHtml = total
+          ? `
+            <img src="${escapeHtml(imgs[idx])}" alt="${escapeHtml(p.title)} photo ${idx + 1} of ${total}" loading="lazy" />
+            <span class="counter">${idx + 1}/${total}</span>
+            ${total > 1 ? `
+              <button class="nav-btn prev" type="button" data-action="prev" data-id="${escapeHtml(p.id)}" data-total="${total}" aria-label="Previous image">&lsaquo;</button>
+              <button class="nav-btn next" type="button" data-action="next" data-id="${escapeHtml(p.id)}" data-total="${total}" aria-label="Next image">&rsaquo;</button>
+              <div class="dots">
+                ${imgs.map((_, i) => `<button class="dot ${i === idx ? 'active' : ''}" type="button" data-action="dot" data-id="${escapeHtml(p.id)}" data-idx="${i}" data-total="${total}" aria-label="Image ${i + 1}"></button>`).join('')}
+              </div>
+            ` : ''}
+          `
+          : `<div class="placeholder">No images yet (0/0)</div>`;
 
-    // Export: Download products.json
-    exportDownloadBtn.addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json' });
+        return `
+          <article class="card" data-product-id="${escapeHtml(p.id)}" data-total="${total}">
+            <div class="slider">${mediaHtml}</div>
+            <div class="body">
+              <div class="meta">
+                <span>${escapeHtml(p.category)}</span>
+                ${p.rating ? `<span>★ ${escapeHtml(p.rating)}</span>` : ''}
+              </div>
+              <h2 class="title">${escapeHtml(p.title)}</h2>
+              <p class="desc">${escapeHtml(p.description)}</p>
+              <div class="price-row">
+                <span class="price">${escapeHtml(p.price)}</span>
+                ${p.compareAt ? `<span class="compare">${escapeHtml(p.compareAt)}</span>` : ''}
+              </div>
+              <a class="cta" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer nofollow">View on AliExpress</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.id;
+          const total = Number(btn.dataset.total || 0);
+          const cur = slideIndex[id] || 0;
+          if (btn.dataset.action === 'prev') setSlide(id, cur - 1, total);
+          if (btn.dataset.action === 'next') setSlide(id, cur + 1, total);
+          if (btn.dataset.action === 'dot') setSlide(id, Number(btn.dataset.idx), total);
+        });
+      });
+
+      grid.querySelectorAll('.slider').forEach((slider) => {
+        let startX = 0;
+        slider.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+        slider.addEventListener('touchend', (e) => {
+          const card = slider.closest('.card');
+          const id = card?.dataset.productId;
+          const total = Number(card?.dataset.total || 0);
+          if (!id || total < 2) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          if (dx < -35) setSlide(id, (slideIndex[id] || 0) + 1, total);
+          if (dx > 35) setSlide(id, (slideIndex[id] || 0) - 1, total);
+        }, { passive: true });
+      });
+    }
+
+    // Console command: pick multiple images from device and attach to a product
+    function compressFileToDataUrl(file, maxWidth = 1000, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function uploadImages(productId, { replace = false, maxFiles = 5 } = {}) {
+      return new Promise((resolve) => {
+        const target = products.find((p) => p.id === productId);
+        if (!target) {
+          console.error('Product not found. Available IDs:', products.map((p) => p.id));
+          return resolve([]);
+        }
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.onchange = async () => {
+          const files = Array.from(input.files || []).slice(0, maxFiles);
+          const encoded = await Promise.all(files.map((f) => compressFileToDataUrl(f)));
+          target.images = replace ? encoded : [...(target.images || []), ...encoded].slice(0, maxFiles);
+          slideIndex[productId] = 0;
+          saveStorage();
+          renderGrid();
+          console.log(`Updated ${productId} (${target.images.length} images).`);
+          resolve(target.images);
+        };
+        input.click();
+      });
+    }
+
+    function exportProductsJson() {
+      const json = JSON.stringify(products, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'products.json';
-      document.body.appendChild(a);
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('Downloaded products.json');
+      return json;
+    }
+
+    window.pickhubUploadImages = uploadImages;
+    window.pickhub = {
+      uploadImages,
+      exportProductsJson,
+      listIds: () => products.map((p) => ({ id: p.id, title: p.title, count: p.images.length }))
+    };
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
     });
 
-    // Import JSON
-    importJsonInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          if (Array.isArray(parsed)) {
-            products = parsed;
-            saveProducts();
-            renderAdminList();
-            showToast('Imported JSON catalog!');
-          }
-        } catch (err) {
-          showToast('Invalid JSON file.');
+    renderFilters();
+    renderGrid();
+
+    // Load products.json from GitHub/Vercel if present
+    fetch('./products.json', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length) {
+          products = data.map(normalizeProduct);
+          saveStorage();
+          renderGrid();
         }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    // Reset to Defaults
-    resetDefaultsBtn.addEventListener('click', () => {
-      products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
-      saveProducts();
-      renderAdminList();
-      showToast('Reset to 8 default products.');
-    });
-
-    // Login Handler
-    loginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        loginError.classList.add('hidden');
-        loginScreen.classList.add('hidden');
-        dashboard.classList.remove('hidden');
-        loadProducts();
-        renderAdminList();
-      } else {
-        loginError.classList.remove('hidden');
-      }
-    });
-
-    lockBtn.addEventListener('click', () => {
-      pinInput.value = '';
-      dashboard.classList.add('hidden');
-      loginScreen.classList.remove('hidden');
-    });
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>

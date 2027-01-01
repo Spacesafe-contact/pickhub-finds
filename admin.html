@@ -6,16 +6,16 @@
   <title>PickHub Finds — Admin</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #475569;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
       --accent: #ea580c;
       --accent-hover: #c2410c;
       --danger: #dc2626;
-      --ok: #16a34a;
+      --ok: #15803d;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,44 +23,119 @@
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding: 20px 16px 60px;
+      padding: 20px 16px 64px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; }
+    .wrap { max-width: 1040px; margin: 0 auto; }
     .lock-card, .panel {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
     }
-    .lock-card { max-width: 380px; margin: 80px auto; text-align: center; }
-    h1, h2, h3 { margin: 0 0 10px; }
+    .lock-card { max-width: 390px; margin: 72px auto; text-align: center; }
+    h1, h2, h3 { margin: 0 0 8px; letter-spacing: -0.015em; }
     p { color: var(--muted); margin: 0 0 14px; line-height: 1.45; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .space-between { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .space-between {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
     input, select, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--bg);
+      background: #ffffff;
       color: var(--text);
       font-size: 0.95rem;
     }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(234, 88, 12, 0.25);
+      border-color: var(--accent);
+    }
     textarea { min-height: 76px; resize: vertical; }
-    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
-    button {
+    label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    button, .btn-link {
       padding: 9px 14px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface-2);
+      background: var(--surface);
       color: var(--text);
       font-weight: 600;
+      font-size: 0.9rem;
       cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
+    button:hover, .btn-link:hover { background: var(--surface-2); }
     button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     button.primary:hover { background: var(--accent-hover); }
-    button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-    button.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    button.danger { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+    button.danger:hover { background: #fee2e2; }
+    button.ok { background: #f0fdf4; border-color: #bbf7d0; color: var(--ok); }
+    button.ok:hover { background: #dcfce7; }
+
+    /* Visual product switcher strip */
+    .picker-wrap { margin-bottom: 18px; }
+    .picker-strip {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 4px 2px 10px;
+      scroll-snap-type: x proximity;
+    }
+    .pick-tile {
+      flex: 0 0 132px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 7px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .pick-tile:hover { border-color: #94a3b8; transform: translateY(-1px); }
+    .pick-tile.active { border-color: var(--accent); background: #fff7ed; }
+    .pick-tile img, .pick-empty {
+      width: 100%;
+      height: 82px;
+      border-radius: 8px;
+      object-fit: cover;
+      display: block;
+      background: var(--surface-2);
+    }
+    .pick-empty {
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pick-meta {
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .pick-title {
+      margin-top: 2px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .grid-form {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -69,6 +144,7 @@
     }
     @media (max-width: 640px) { .grid-form { grid-template-columns: 1fr; } }
     .full { grid-column: 1 / -1; }
+
     .thumbs {
       display: flex;
       flex-wrap: wrap;
@@ -76,34 +152,60 @@
       margin: 10px 0 14px;
     }
     .thumb {
-      position: relative;
-      width: 96px;
+      width: 108px;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
-      background: var(--bg);
+      background: var(--surface-2);
     }
-    .thumb img { width: 100%; height: 74px; object-fit: cover; display: block; }
-    .thumb-bar { display: flex; justify-content: space-between; font-size: 0.72rem; padding: 3px 5px; background: rgba(15,23,42,0.9); }
-    .thumb-bar button { padding: 1px 5px; font-size: 0.72rem; }
-    .list { display: grid; gap: 12px; margin-top: 18px; }
+    .thumb img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .thumb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .thumb-bar button { padding: 2px 6px; font-size: 0.72rem; }
+
+    .list { display: grid; gap: 12px; margin-top: 20px; }
     .item {
       display: flex;
       flex-wrap: wrap;
       gap: 14px;
       justify-content: space-between;
       align-items: center;
-      background: var(--bg);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 12px 14px;
     }
-    .item-left { display: flex; gap: 12px; align-items: center; }
-    .item-left img { width: 72px; height: 56px; object-fit: cover; border-radius: 8px; background: var(--surface); }
+    .item-left { display: flex; gap: 12px; align-items: center; flex: 1 1 320px; }
+    .item-thumbs { display: flex; gap: 6px; align-items: center; }
+    .item-thumbs img {
+      width: 64px;
+      height: 52px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .more-badge {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
     .muted { color: var(--muted); font-size: 0.85rem; }
-    .status { margin-top: 10px; font-size: 0.9rem; color: #86efac; min-height: 1.2em; }
+    .status { margin-top: 10px; font-size: 0.9rem; font-weight: 600; color: var(--ok); min-height: 1.2em; }
     .hidden { display: none; }
-    code { background: var(--bg); padding: 2px 6px; border-radius: 5px; font-size: 0.85rem; }
+    code { background: var(--surface-2); padding: 2px 6px; border-radius: 6px; font-size: 0.84rem; }
   </style>
 </head>
 <body>
@@ -113,8 +215,8 @@
       <h1>Admin Access</h1>
       <p>Enter your PIN to manage PickHub Finds products and multi-image slides.</p>
       <input id="pinInput" type="password" inputmode="numeric" placeholder="PIN (default: 1234)" style="margin-bottom:12px;" />
-      <button id="unlockBtn" class="primary" style="width:100%;">Unlock Admin</button>
-      <div id="lockError" class="status" style="color:#fca5a5;"></div>
+      <button id="unlockBtn" class="primary" style="width:100%;justify-content:center;">Unlock Admin</button>
+      <div id="lockError" class="status" style="color:var(--danger);"></div>
     </div>
 
     <!-- Admin Dashboard -->
@@ -125,383 +227,20 @@
           <div class="muted">Command: <code>pickhubAdmin.uploadImages("p1")</code> · Key: <code>pickhub_products_v3</code></div>
         </div>
         <div class="row">
-          <a href="./index.html" style="color:#fdba74;text-decoration:none;font-weight:600;">View Storefront</a>
-          <button id="exportBtn" class="ok">Download products.json</button>
-          <button id="copyBtn">Copy JSON</button>
-          <button id="resetBtn" class="danger">Reset Defaults</button>
+          <a href="./index.html" class="btn-link">View Storefront</a>
+          <button id="exportBtn" class="ok" type="button">Download products.json</button>
+          <button id="copyBtn" type="button">Copy JSON</button>
+          <button id="resetBtn" class="danger" type="button">Reset Defaults</button>
         </div>
       </div>
 
-      <div class="panel">
-        <h2 id="formTitle">Add / Edit Product</h2>
-        <div class="grid-form">
-          <div>
-            <label for="fId">ID (unique, e.g. p1)</label>
-            <input id="fId" type="text" placeholder="p9" />
-          </div>
-          <div>
-            <label for="fCategory">Category</label>
-            <select id="fCategory">
-              <option>Toys</option>
-              <option>Hobbies</option>
-              <option>Home Appliances</option>
-              <option>Computers</option>
-              <option>Lighting</option>
-            </select>
-          </div>
-          <div>
-            <label for="fTitle">Title</label>
-            <input id="fTitle" type="text" placeholder="Product title" />
-          </div>
-          <div>
-            <label for="fPrice">Price</label>
-            <input id="fPrice" type="text" placeholder="$24.99" />
-          </div>
-          <div>
-            <label for="fCompare">Compare-at Price (optional)</label>
-            <input id="fCompare" type="text" placeholder="$39.99" />
-          </div>
-          <div>
-            <label for="fRating">Rating (optional)</label>
-            <input id="fRating" type="text" placeholder="4.8" />
-          </div>
-          <div class="full">
-            <label for="fUrl">AliExpress Affiliate URL</label>
-            <input id="fUrl" type="url" placeholder="https://www.aliexpress.com/..." />
-          </div>
-          <div class="full">
-            <label for="fDesc">Description</label>
-            <textarea id="fDesc" placeholder="Short product description..."></textarea>
-          </div>
-
-          <div class="full">
-            <label>Slide Images (2, 5, 10+ photos — no cap)</label>
-            <div class="row">
-              <input id="filePicker" type="file" accept="image/*" multiple style="max-width:340px;" />
-              <input id="urlInput" type="url" placeholder="Or paste an image URL..." style="flex:1 1 220px;" />
-              <button id="addUrlBtn" type="button">Add URL</button>
-              <button id="clearImgsBtn" type="button">Clear Slides</button>
-            </div>
-            <div id="thumbs" class="thumbs"></div>
-          </div>
+      <!-- Visual Edit Selector -->
+      <div class="picker-wrap">
+        <div class="space-between" style="margin-bottom:8px;">
+          <strong style="font-size:0.95rem;">Tap a product photo to edit</strong>
+          <button id="newProdBtn" type="button">+ New Product</button>
         </div>
-
-        <div class="row">
-          <button id="saveBtn" class="primary" type="button">Save Product</button>
-          <button id="cancelEditBtn" type="button">Clear Form</button>
-        </div>
-        <div id="statusMsg" class="status"></div>
+        <div id="pickerStrip" class="picker-strip"></div>
       </div>
 
-      <div class="list" id="productList"></div>
-    </div>
-  </div>
-
-  <script>
-    const ADMIN_PIN = '1234'; // Change before deploying
-    const STORAGE_KEY = 'pickhub_products_v3';
-    const CATEGORIES = ['Toys', 'Hobbies', 'Home Appliances', 'Computers', 'Lighting'];
-
-    const DEFAULT_PRODUCTS = [
-      { id: 'p1', title: 'Magnetic Building Tiles Set', category: 'Toys', price: '$26.99', compareAt: '$39.99', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Translucent STEM tiles for creative 3D builds.' },
-      { id: 'p2', title: 'Precision Hobby Craft Toolkit', category: 'Hobbies', price: '$18.40', compareAt: '$27.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Trimming blades, tweezers, and sanding sticks for model kits.' },
-      { id: 'p3', title: 'Cordless Desk & Counter Vacuum', category: 'Home Appliances', price: '$15.90', compareAt: '$24.50', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Compact USB-rechargeable suction for crumbs and dust.' },
-      { id: 'p4', title: 'Low-Profile Wireless Keyboard', category: 'Computers', price: '$32.00', compareAt: '$45.00', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Quiet dual-mode typing deck for laptops and tablets.' },
-      { id: 'p5', title: 'Asymmetric Monitor Light Bar', category: 'Lighting', price: '$24.99', compareAt: '$38.00', rating: '4.9', images: [], url: 'https://www.aliexpress.com', description: 'Glare-free desk illumination with stepless dimming.' },
-      { id: 'p6', title: 'Mini Desk Air Purifier', category: 'Home Appliances', price: '$21.50', compareAt: '$31.00', rating: '4.5', images: [], url: 'https://www.aliexpress.com', description: 'Whisper-quiet filtration for workspaces and bedrooms.' },
-      { id: 'p7', title: 'Aluminum Laptop Riser Stand', category: 'Computers', price: '$19.25', compareAt: '$29.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Ergonomic angle with open airflow underneath.' },
-      { id: 'p8', title: 'Rechargeable Sunset Projection Lamp', category: 'Lighting', price: '$13.80', compareAt: '$22.00', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Warm ambient glow for shelves, studios, and bedrooms.' }
-    ];
-
-    function normalizeProduct(p, idx) {
-      let imgs = [];
-      if (Array.isArray(p.images)) {
-        imgs = p.images.filter((x) => typeof x === 'string' && x.length > 0);
-      } else if (Array.isArray(p.media)) {
-        imgs = p.media
-          .filter((m) => m && m.type !== 'video' && typeof m.url === 'string' && m.url.length > 0)
-          .map((m) => m.url);
-      } else if (typeof p.image === 'string' && p.image.length > 0) {
-        imgs = [p.image];
-      }
-      return {
-        id: p.id || `p${idx + 1}`,
-        title: p.title || 'Untitled Product',
-        category: CATEGORIES.includes(p.category) ? p.category : 'Hobbies',
-        price: p.price || '',
-        compareAt: p.compareAt || '',
-        rating: p.rating || '',
-        images: imgs,
-        url: p.url || 'https://www.aliexpress.com',
-        description: p.description || ''
-      };
-    }
-
-    function loadProducts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : null;
-        if (Array.isArray(parsed) && parsed.length) return parsed.map(normalizeProduct);
-      } catch {}
-      return DEFAULT_PRODUCTS.map(normalizeProduct);
-    }
-
-    let products = loadProducts();
-    let draftImages = [];
-    let editingOriginalId = null;
-
-    function saveProducts(msg = 'Saved to browser storage.') {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-        setStatus(msg);
-      } catch {
-        setStatus('Storage limit reached (too many large photos). Export products.json or use image URLs.', true);
-      }
-    }
-
-    function setStatus(text, isError = false) {
-      const el = document.getElementById('statusMsg');
-      el.style.color = isError ? '#fca5a5' : '#86efac';
-      el.textContent = text;
-    }
-
-    function compressImage(file, maxWidth = 960, quality = 0.8) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const img = new Image();
-          img.onload = () => {
-            const scale = Math.min(1, maxWidth / img.width);
-            const canvas = document.createElement('canvas');
-            canvas.width = Math.max(1, Math.round(img.width * scale));
-            canvas.height = Math.max(1, Math.round(img.height * scale));
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = reader.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderThumbs() {
-      const el = document.getElementById('thumbs');
-      if (!draftImages.length) {
-        el.innerHTML = '<span class="muted">No slide images attached yet.</span>';
-        return;
-      }
-      el.innerHTML = draftImages.map((src, i) => `
-        <div class="thumb">
-          <img src="${src}" alt="Slide ${i + 1}" />
-          <div class="thumb-bar">
-            <span>${i + 1}/${draftImages.length}</span>
-            <button type="button" data-rm="${i}">x</button>
-          </div>
-        </div>
-      `).join('');
-      el.querySelectorAll('[data-rm]').forEach((btn) => {
-        btn.onclick = () => {
-          draftImages.splice(Number(btn.dataset.rm), 1);
-          renderThumbs();
-        };
-      });
-    }
-
-    function clearForm() {
-      editingOriginalId = null;
-      document.getElementById('formTitle').textContent = 'Add Product';
-      document.getElementById('fId').value = `p${products.length + 1}`;
-      document.getElementById('fCategory').value = 'Toys';
-      document.getElementById('fTitle').value = '';
-      document.getElementById('fPrice').value = '';
-      document.getElementById('fCompare').value = '';
-      document.getElementById('fRating').value = '';
-      document.getElementById('fUrl').value = 'https://www.aliexpress.com';
-      document.getElementById('fDesc').value = '';
-      draftImages = [];
-      renderThumbs();
-    }
-
-    function loadIntoForm(prod) {
-      editingOriginalId = prod.id;
-      document.getElementById('formTitle').textContent = `Editing: ${prod.title}`;
-      document.getElementById('fId').value = prod.id;
-      document.getElementById('fCategory').value = prod.category;
-      document.getElementById('fTitle').value = prod.title;
-      document.getElementById('fPrice').value = prod.price;
-      document.getElementById('fCompare').value = prod.compareAt;
-      document.getElementById('fRating').value = prod.rating;
-      document.getElementById('fUrl').value = prod.url;
-      document.getElementById('fDesc').value = prod.description;
-      draftImages = [...prod.images];
-      renderThumbs();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function renderList() {
-      const el = document.getElementById('productList');
-      el.innerHTML = products.map((p) => {
-        const cover = p.images[0] || '';
-        return `
-          <div class="item">
-            <div class="item-left">
-              ${cover ? `<img src="${cover}" alt="${p.title}" />` : '<div style="width:72px;height:56px;border-radius:8px;background:#1e293b;display:grid;place-items:center;" class="muted">0 img</div>'}
-              <div>
-                <strong>${p.title}</strong> <span class="muted">(${p.id})</span>
-                <div class="muted">${p.category} · ${p.price || 'No price'} · ${p.images.length} slide photo(s)</div>
-              </div>
-            </div>
-            <div class="row">
-              <button type="button" data-upload="${p.id}">Upload Slides</button>
-              <button type="button" data-edit="${p.id}">Edit</button>
-              <button type="button" class="danger" data-del="${p.id}">Delete</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      el.querySelectorAll('[data-edit]').forEach((btn) => {
-        btn.onclick = () => {
-          const prod = products.find((x) => x.id === btn.dataset.edit);
-          if (prod) loadIntoForm(prod);
-        };
-      });
-      el.querySelectorAll('[data-del]').forEach((btn) => {
-        btn.onclick = () => {
-          products = products.filter((x) => x.id !== btn.dataset.del);
-          saveProducts('Deleted product.');
-          renderList();
-        };
-      });
-      el.querySelectorAll('[data-upload]').forEach((btn) => {
-        btn.onclick = () => uploadImagesToProduct(btn.dataset.upload, { replace: false });
-      });
-    }
-
-    // Console / button command: pick unlimited images from device for any product ID
-    function uploadImagesToProduct(productId, { replace = false } = {}) {
-      return new Promise((resolve) => {
-        const prod = products.find((x) => x.id === productId);
-        if (!prod) {
-          console.error('Unknown product ID:', productId);
-          return resolve([]);
-        }
-        const input = document.createElement('input');
-        input.type = 'file';
-        input.accept = 'image/*';
-        input.multiple = true;
-        input.onchange = async () => {
-          const files = Array.from(input.files || []);
-          const encoded = await Promise.all(files.map((f) => compressImage(f)));
-          prod.images = replace ? encoded : [...prod.images, ...encoded];
-          saveProducts(`Added ${encoded.length} photo(s) to ${prod.id} (total: ${prod.images.length}).`);
-          renderList();
-          if (editingOriginalId === prod.id) {
-            draftImages = [...prod.images];
-            renderThumbs();
-          }
-          resolve(prod.images);
-        };
-        input.click();
-      });
-    }
-
-    window.pickhubAdmin = {
-      uploadImages: uploadImagesToProduct,
-      listIds: () => products.map((p) => ({ id: p.id, title: p.title, slides: p.images.length }))
-    };
-
-    // Auth
-    document.getElementById('unlockBtn').onclick = () => {
-      const pin = document.getElementById('pinInput').value.trim();
-      if (pin === ADMIN_PIN) {
-        document.getElementById('lockScreen').classList.add('hidden');
-        document.getElementById('dashboard').classList.remove('hidden');
-        clearForm();
-        renderList();
-      } else {
-        document.getElementById('lockError').textContent = 'Incorrect PIN.';
-      }
-    };
-
-    document.getElementById('filePicker').onchange = async (e) => {
-      const files = Array.from(e.target.files || []);
-      if (!files.length) return;
-      const encoded = await Promise.all(files.map((f) => compressImage(f)));
-      draftImages.push(...encoded);
-      renderThumbs();
-      e.target.value = '';
-    };
-
-    document.getElementById('addUrlBtn').onclick = () => {
-      const u = document.getElementById('urlInput').value.trim();
-      if (!u) return;
-      draftImages.push(u);
-      document.getElementById('urlInput').value = '';
-      renderThumbs();
-    };
-
-    document.getElementById('clearImgsBtn').onclick = () => {
-      draftImages = [];
-      renderThumbs();
-    };
-
-    document.getElementById('saveBtn').onclick = () => {
-      const id = (document.getElementById('fId').value.trim() || `p${Date.now()}`);
-      const item = normalizeProduct({
-        id,
-        category: document.getElementById('fCategory').value,
-        title: document.getElementById('fTitle').value.trim() || 'Untitled Product',
-        price: document.getElementById('fPrice').value.trim(),
-        compareAt: document.getElementById('fCompare').value.trim(),
-        rating: document.getElementById('fRating').value.trim(),
-        url: document.getElementById('fUrl').value.trim() || 'https://www.aliexpress.com',
-        description: document.getElementById('fDesc').value.trim(),
-        images: [...draftImages]
-      });
-
-      const idx = products.findIndex((x) => x.id === (editingOriginalId || id));
-      if (idx >= 0) products[idx] = item;
-      else products.push(item);
-
-      saveProducts(`Saved "${item.title}" with ${item.images.length} slide photo(s).`);
-      clearForm();
-      renderList();
-    };
-
-    document.getElementById('cancelEditBtn').onclick = clearForm;
-
-    document.getElementById('exportBtn').onclick = () => {
-      const json = JSON.stringify(products, null, 2);
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'products.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      setStatus('Downloaded products.json — commit it to GitHub root to publish live.');
-    };
-
-    document.getElementById('copyBtn').onclick = async () => {
-      const json = JSON.stringify(products, null, 2);
-      try {
-        await navigator.clipboard.writeText(json);
-        setStatus('Copied products.json to clipboard.');
-      } catch {
-        setStatus('Clipboard blocked — use Download products.json.', true);
-      }
-    };
-
-    document.getElementById('resetBtn').onclick = () => {
-      products = DEFAULT_PRODUCTS.map(normalizeProduct);
-      saveProducts('Reset to default catalog.');
-      clearForm();
-      renderList();
-    };
-  </script>
-</body>
-</html>
+      <!--

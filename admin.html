@@ -153,8 +153,9 @@
       </div>
 
       <!-- Publish Note -->
-      <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed">
-        <strong>How to publish changes live on GitHub / Vercel:</strong> Edits made here save instantly to this browser's <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">localStorage</code> so you can preview them in <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>. To make them live for <strong>all visitors</strong>, click <strong>Download products.json</strong> (or <strong>Copy JSON</strong>) and upload/commit that file as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">products.json</code> in the same GitHub folder as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>. Vercel will auto-deploy it!
+      <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 leading-relaxed space-y-1">
+        <p><strong>How to publish changes live on GitHub / Vercel:</strong> Edits made here save instantly to this browser's <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">localStorage</code> so you can preview them in <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>. To make them live for <strong>all visitors</strong>, click <strong>Download products.json</strong> (or <strong>Copy JSON</strong>) and commit that file as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">products.json</code> in the same GitHub folder as <code class="px-1.5 py-0.5 bg-amber-100 rounded font-semibold">index.html</code>.</p>
+        <p class="text-xs text-amber-800"><strong>Media tip:</strong> Uploaded images are automatically compressed/resized so they stay lightweight. For <em>very large videos</em>, pasting a direct video URL (e.g., an MP4 link hosted on GitHub or a CDN) keeps <code class="px-1 bg-amber-100 rounded font-semibold">products.json</code> fast and avoids browser localStorage size limits (~5 MB).</p>
       </div>
 
       <!-- Products List -->
@@ -166,7 +167,7 @@
 
   <!-- ==================== ADD / EDIT PRODUCT MODAL ==================== -->
   <div id="productModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
-    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
         <h2 id="modalTitle" class="text-lg font-bold text-slate-900">Edit Product</h2>
         <button
@@ -180,32 +181,58 @@
         </button>
       </div>
 
-      <form id="productForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+      <form id="productForm" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
         <input type="hidden" id="editId" />
 
-        <!-- Live Image Preview + Remove Image -->
-        <div class="flex items-center gap-4 p-3 rounded-xl bg-slate-50 border border-slate-200">
-          <img
-            id="imagePreview"
-            src="https://placehold.co/400x300/475569/FFFFFF?text=No+Image"
-            alt="Preview"
-            class="w-24 h-20 rounded-lg object-cover bg-slate-200 shrink-0"
-          />
-          <div class="flex-1 min-w-0">
-            <label for="prodImage" class="block text-xs font-semibold text-slate-700 mb-1">Image URL</label>
+        <!-- Multi-Media Manager (Device Uploads + URLs) -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Product Photos &amp; Videos</h3>
+              <p class="text-[11px] text-slate-500">Upload multiple images/videos from your device or paste URLs. The first item is the cover thumbnail.</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer transition-colors shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              Upload from Device
+              <input
+                type="file"
+                id="mediaFileInput"
+                accept="image/*,video/*"
+                multiple
+                class="hidden"
+              />
+            </label>
+          </div>
+
+          <!-- Add External Image/Video URL Row -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select
+              id="mediaUrlType"
+              class="px-3 py-2 text-xs font-semibold border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-brand sm:w-28"
+            >
+              <option value="image">Image URL</option>
+              <option value="video">Video URL</option>
+            </select>
             <input
               type="url"
-              id="prodImage"
-              placeholder="https://example.com/image.jpg"
-              class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-brand"
+              id="mediaUrlInput"
+              placeholder="Paste image or MP4/WebM video URL..."
+              class="flex-1 px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white focus:outline-none focus:border-brand"
             />
             <button
               type="button"
-              id="removeImageBtn"
-              class="mt-1.5 text-xs font-semibold text-red-600 hover:text-red-700 cursor-pointer"
+              id="addMediaUrlBtn"
+              class="px-3.5 py-2 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-xs font-semibold text-slate-800 transition-colors cursor-pointer shrink-0"
             >
-              Remove Image
+              + Add URL
             </button>
+          </div>
+
+          <!-- Live Media Preview Grid -->
+          <div id="mediaPreviewGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">
+            <!-- Populated by JS -->
           </div>
         </div>
 
@@ -321,7 +348,7 @@
   <script>
     // Change your admin PIN here
     const ADMIN_PIN = '1234';
-    const STORAGE_KEY = 'pickhub_products_v2';
+    const STORAGE_KEY = 'pickhub_products_v3';
 
     const DEFAULT_PRODUCTS = [
       {
@@ -331,7 +358,9 @@
         price: 26.99,
         originalPrice: 41.50,
         rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Colorful translucent magnetic blocks that boost spatial creativity and screen-free play for kids.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -342,7 +371,9 @@
         price: 34.49,
         originalPrice: 54.99,
         rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Compact USB-rechargeable espresso brewer compatible with ground coffee and capsules anywhere.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -353,7 +384,9 @@
         price: 48.90,
         originalPrice: 79.00,
         rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Tactile gasket-mounted keyboard with Bluetooth 5.1, 2.4GHz dongle, and smooth pre-lubed switches.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -364,7 +397,9 @@
         price: 16.75,
         originalPrice: 28.00,
         rating: 4.7,
-        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Create warm golden-hour ambiance in bedrooms, studios, or living rooms with 16 vibrant color modes.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -375,7 +410,9 @@
         price: 29.95,
         originalPrice: 44.00,
         rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Detailed laser-cut bookshelf diorama kit with touch-activated warm LEDs for relaxing weekend builds.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -386,7 +423,9 @@
         price: 19.99,
         originalPrice: 32.99,
         rating: 4.6,
-        image: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'Powerful pocket-sized suction cleaner ideal for keyboards, car interiors, and quick kitchen crumbs.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -397,7 +436,9 @@
         price: 27.50,
         originalPrice: 45.00,
         rating: 4.8,
-        image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: '8-in-1 sleek hub featuring 100W PD pass-through charging, Dual HDMI, SD card reader, and Gigabit LAN.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
@@ -408,30 +449,16 @@
         price: 31.20,
         originalPrice: 52.00,
         rating: 4.9,
-        image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
+        media: [
+          { type: 'image', url: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80' },
+        ],
         description: 'No-glare asymmetric LED desk lamp that clips onto your monitor to reduce eye strain during late work.',
         affiliateUrl: 'https://www.aliexpress.com/',
       },
     ];
 
     let products = [];
-
-    // Elements
-    const loginScreen = document.getElementById('loginScreen');
-    const dashboard = document.getElementById('dashboard');
-    const loginForm = document.getElementById('loginForm');
-    const pinInput = document.getElementById('pinInput');
-    const loginError = document.getElementById('loginError');
-    const lockBtn = document.getElementById('lockBtn');
-
-    const adminProductList = document.getElementById('adminProductList');
-    const totalCount = document.getElementById('totalCount');
-
-    const addNewBtn = document.getElementById('addNewBtn');
-    const exportCopyBtn = document.getElementById('exportCopyBtn');
-    const exportDownloadBtn = document.getElementById('exportDownloadBtn');
-    const importJsonInput = document.getElementById('importJsonInput');
-    const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+    let draftMedia = []; // Media array currently being edited in the modal
 
     const productModal = document.getElementById('productModal');
     const modalTitle = document.getElementById('modalTitle');
@@ -440,38 +467,26 @@
     const productForm = document.getElementById('productForm');
 
     const editIdEl = document.getElementById('editId');
-    const prodImageEl = document.getElementById('prodImage');
-    const imagePreviewEl = document.getElementById('imagePreview');
-    const removeImageBtn = document.getElementById('removeImageBtn');
+    const mediaFileInput = document.getElementById('mediaFileInput');
+    const mediaUrlType = document.getElementById('mediaUrlType');
+    const mediaUrlInput = document.getElementById('mediaUrlInput');
+    const addMediaUrlBtn = document.getElementById('addMediaUrlBtn');
+    const mediaPreviewGrid = document.getElementById('mediaPreviewGrid');
 
     const toastEl = document.getElementById('toast');
-    const toastMessageEl = document.getElementById('toastMessage');
-
-    const FALLBACK_IMG = 'https://placehold.co/400x300/475569/FFFFFF?text=No+Image';
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function showToast(msg) {
-      toastMessageEl.textContent = msg;
-      toastEl.classList.remove('hidden');
-      toastEl.classList.add('flex');
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        toastEl.classList.add('hidden');
-        toastEl.classList.remove('flex');
-      }, 2800);
+    function getProductMedia(item) {
+      if (Array.isArray(item.media) && item.media.length > 0) {
+        return item.media.filter((m) => m && m.url && String(m.url).trim());
+      }
+      if (item.image && String(item.image).trim()) {
+        return [{ type: 'image', url: String(item.image).trim() }];
+      }
+      return [];
     }
 
     function loadProducts() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pickhub_products_v2');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
@@ -486,26 +501,139 @@
     }
 
     function saveProducts() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        return true;
+      } catch (err) {
+        showToast('Storage full! Use direct video URLs or fewer large files.');
+        return false;
+      }
     }
 
-    function updatePreviewImage(url) {
-      imagePreviewEl.src = url && url.trim() ? url.trim() : FALLBACK_IMG;
+    // Compress/resize uploaded image using HTML5 Canvas
+    function compressImageFile(file, maxWidth = 900, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    imagePreviewEl.addEventListener('error', () => {
-      imagePreviewEl.src = FALLBACK_IMG;
+    // Read video file as data URL
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Handle device file uploads (multiple images & videos)
+    mediaFileInput.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length === 0) return;
+
+      for (const file of files) {
+        try {
+          if (file.type.startsWith('image/')) {
+            const compressed = await compressImageFile(file);
+            draftMedia.push({ type: 'image', url: compressed });
+          } else if (file.type.startsWith('video/')) {
+            if (file.size > 3.5 * 1024 * 1024) {
+              showToast('Large video added — consider using a direct URL for GitHub.');
+            }
+            const videoUrl = await readFileAsDataUrl(file);
+            draftMedia.push({ type: 'video', url: videoUrl });
+          }
+        } catch (err) {
+          showToast('Could not read one of the selected files.');
+        }
+      }
+
+      mediaFileInput.value = '';
+      renderDraftMedia();
     });
 
-    prodImageEl.addEventListener('input', (e) => {
-      updatePreviewImage(e.target.value);
+    // Add external image/video URL
+    addMediaUrlBtn.addEventListener('click', () => {
+      const url = mediaUrlInput.value.trim();
+      if (!url) return;
+      draftMedia.push({ type: mediaUrlType.value, url });
+      mediaUrlInput.value = '';
+      renderDraftMedia();
     });
 
-    removeImageBtn.addEventListener('click', () => {
-      prodImageEl.value = '';
-      updatePreviewImage('');
-      showToast('Image URL cleared.');
-    });
+    function renderDraftMedia() {
+      if (draftMedia.length === 0) {
+        mediaPreviewGrid.innerHTML = `
+          <div class="col-span-full py-5 text-center border border-dashed border-slate-300 rounded-xl text-xs text-slate-500 bg-white">
+            No media added yet. Upload photos/videos or paste a URL above.
+          </div>
+        `;
+        return;
+      }
+
+      mediaPreviewGrid.innerHTML = draftMedia.map((m, idx) => {
+        const isCover = idx === 0;
+        return `
+          <div class="relative rounded-xl overflow-hidden border-2 ${isCover ? 'border-brand' : 'border-slate-200'} bg-slate-900 aspect-square group">
+            ${
+              m.type === 'video'
+                ? `<video src="${escapeHtml(m.url)}" muted playsinline class="w-full h-full object-cover"></video>
+                   <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-white text-[9px] font-bold uppercase">Video</span>`
+                : `<img src="${escapeHtml(m.url)}" alt="media ${idx + 1}" onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" class="w-full h-full object-cover" />`
+            }
+            ${
+              isCover
+                ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-brand text-white text-[9px] font-bold uppercase shadow-sm">Cover</span>`
+                : `<button
+                    type="button"
+                    data-cover-idx="${idx}"
+                    class="set-cover-btn absolute top-1 left-1 px-1.5 py-0.5 rounded bg-slate-900/75 hover:bg-brand text-white text-[9px] font-bold cursor-pointer transition-colors"
+                  >Set Cover</button>`
+            }
+            <button
+              type="button"
+              data-remove-idx="${idx}"
+              aria-label="Remove media"
+              class="remove-media-btn absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center text-xs font-bold shadow cursor-pointer"
+            >&times;</button>
+          </div>
+        `;
+      }).join('');
+
+      mediaPreviewGrid.querySelectorAll('.set-cover-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.coverIdx, 10);
+          const [picked] = draftMedia.splice(i, 1);
+          draftMedia.unshift(picked);
+          renderDraftMedia();
+        });
+      });
+
+      mediaPreviewGrid.querySelectorAll('.remove-media-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.dataset.removeIdx, 10);
+          draftMedia.splice(i, 1);
+          renderDraftMedia();
+        });
+      });
+    }
 
     function renderAdminList() {
       totalCount.textContent = `${products.length} ${products.length === 1 ? 'product' : 'products'} in catalog`;
@@ -520,19 +648,29 @@
       }
 
       adminProductList.innerHTML = products.map((item) => {
-        const imgSrc = item.image && item.image.trim() ? item.image.trim() : FALLBACK_IMG;
+        const mediaList = getProductMedia(item);
+        const first = mediaList[0];
+        const mediaCount = mediaList.length;
+        const thumbHtml = first && first.type === 'video'
+          ? `<div class="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-900 shrink-0 flex items-center justify-center text-white">
+               <video src="${escapeHtml(first.url)}" muted playsinline class="w-full h-full object-cover opacity-80"></video>
+               <svg class="w-6 h-6 absolute fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+             </div>`
+          : `<img
+               src="${escapeHtml(first ? first.url : FALLBACK_IMG)}"
+               alt="${escapeHtml(item.title)}"
+               onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
+               class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0"
+             />`;
+
         return `
           <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm hover:border-slate-300 transition-colors">
-            <img
-              src="${escapeHtml(imgSrc)}"
-              alt="${escapeHtml(item.title)}"
-              onerror="this.onerror=null;this.src='${FALLBACK_IMG}';"
-              class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0"
-            />
+            ${thumbHtml}
             <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-2 mb-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(item.category)}</span>
                 <span class="text-xs font-bold text-slate-900">$${Number(item.price).toFixed(2)}</span>
+                <span class="text-[11px] font-medium text-slate-400">&bull; ${mediaCount} media</span>
               </div>
               <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</h3>
               <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(item.description)}</p>
@@ -577,7 +715,26 @@
       editIdEl.value = '';
       productForm.reset();
       document.getElementById('prodRating').value = '4.8';
-      updatePreviewImage('');
+      draftMedia = [];
+      renderDraftMedia();
+      productModal.classList.remove('hidden');
+      productModal.classList.add('flex');
+    }
+
+    function openEditModal(id) {
+      const item = products.find((p) => p.id === id);
+      if (!item) return;
+      modalTitle.textContent = 'Edit Product';
+      editIdEl.value = item.id;
+      document.getElementById('prodTitle').value = item.title || '';
+      document.getElementById('prodCategory').value = item.category || 'Toys';
+      document.getElementById('prodPrice').value = item.price ?? '';
+      document.getElementById('prodOriginalPrice').value = item.originalPrice ?? '';
+      document.getElementById('prodRating').value = item.rating ?? 4.8;
+      document.getElementById('prodDescription').value = item.description || '';
+      document.getElementById('prodLink').value = item.affiliateUrl || '';
+      draftMedia = JSON.parse(JSON.stringify(getProductMedia(item)));
+      renderDraftMedia();
       productModal.classList.remove('hidden');
       productModal.classList.add('flex');
     }
@@ -624,7 +781,7 @@
         price: parseFloat(document.getElementById('prodPrice').value),
         originalPrice: originalRaw ? parseFloat(originalRaw) : null,
         rating: parseFloat(document.getElementById('prodRating').value) || 4.8,
-        image: prodImageEl.value.trim(),
+        media: draftMedia.length > 0 ? [...draftMedia] : [],
         description: document.getElementById('prodDescription').value.trim(),
         affiliateUrl: document.getElementById('prodLink').value.trim(),
       };
@@ -632,13 +789,12 @@
       if (id) {
         const idx = products.findIndex((p) => p.id === id);
         if (idx !== -1) products[idx] = payload;
-        showToast('Product updated!');
+        if (saveProducts()) showToast('Product updated!');
       } else {
         products.unshift(payload);
-        showToast('Product added!');
+        if (saveProducts()) showToast('Product added!');
       }
 
-      saveProducts();
       renderAdminList();
       closeModal();
     });

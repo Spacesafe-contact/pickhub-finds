@@ -1,0 +1,786 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PickHub Finds — Everyday Essentials &amp; Fun Finds</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: '#ff4747',
+              hover: '#e63939',
+              light: '#fff1f1',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom scrollbar polish & subtle animations */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-white text-slate-900 font-sans antialiased selection:bg-brand/15 selection:text-brand">
+
+  <!-- ==================== STICKY NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-brand flex items-center justify-center shadow-sm shadow-brand/30 group-hover:scale-105 transition-transform">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">
+          PickHub <span class="text-brand">Finds</span>
+        </span>
+      </a>
+
+      <!-- Live Search Bar -->
+      <div class="flex-1 max-w-md hidden sm:block relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+        </svg>
+        <input
+          type="text"
+          id="searchInputDesktop"
+          placeholder="Search toys, hobbies, appliances, lighting..."
+          class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all"
+        />
+      </div>
+
+      <!-- Add Product CTA Button -->
+      <button
+        type="button"
+        id="openModalBtn"
+        class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-full shadow-sm shadow-brand/25 transition-all active:scale-95 cursor-pointer"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span class="hidden sm:inline">Add Product</span>
+        <span class="sm:hidden">Add</span>
+      </button>
+    </div>
+
+    <!-- Mobile Live Search Bar -->
+    <div class="sm:hidden px-4 pb-3">
+      <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+        </svg>
+        <input
+          type="text"
+          id="searchInputMobile"
+          placeholder="Search deals..."
+          class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-full focus:outline-none focus:bg-white focus:border-brand focus:ring-2 focus:ring-brand/15 transition-all"
+        />
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HERO BANNER ==================== -->
+  <section class="relative overflow-hidden bg-gradient-to-b from-slate-50 via-white to-white border-b border-slate-100">
+    <!-- Decorative subtle blobs -->
+    <div class="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-brand/5 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-amber-400/5 blur-3xl"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-light text-brand text-xs font-semibold tracking-wide uppercase mb-5 border border-brand/15">
+        <span class="w-1.5 h-1.5 rounded-full bg-brand animate-pulse"></span>
+        Curated AliExpress Deals
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-3xl mx-auto leading-tight">
+        Everyday Essentials &amp; <span class="text-brand">Fun Finds</span>
+      </h1>
+      <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        Your one-stop curated guide for kids' toys, creative hobby gear, reliable home appliances, computer accessories, and modern lighting—handpicked from AliExpress.
+      </p>
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="#catalog"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-all active:scale-95"
+        >
+          Explore Top Picks
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3" />
+          </svg>
+        </a>
+        <button
+          type="button"
+          id="heroAddBtn"
+          class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold border border-slate-200 transition-all active:scale-95 cursor-pointer"
+        >
+          + Post a Deal
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN CATALOG SECTION ==================== -->
+  <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 min-h-[60vh]">
+    <!-- Category Filter Pills & Count -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0">
+        <!-- Populated by JS -->
+      </div>
+      <p id="resultsCount" class="text-sm text-slate-500 font-medium shrink-0"></p>
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-20 text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 105 11a6 6 0 0012 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-900">No matching finds yet</h3>
+      <p class="text-sm text-slate-500 mt-1">Try a different search term or category, or add your own affiliate product.</p>
+      <button
+        type="button"
+        id="resetFiltersBtn"
+        class="mt-5 px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition-colors cursor-pointer"
+      >
+        Reset Filters
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-slate-200 bg-slate-50 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-brand flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+          </svg>
+        </div>
+        <span class="font-bold text-slate-900">PickHub <span class="text-brand">Finds</span></span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-500 max-w-xl leading-relaxed">
+        <strong>Disclosure:</strong> As an AliExpress affiliate, we may earn a small commission from qualifying purchases at no extra cost to you. Prices and availability are subject to change.
+      </p>
+      <p class="text-xs text-slate-400 shrink-0">&copy; <span id="yearSpan"></span> PickHub Finds</p>
+    </div>
+  </footer>
+
+  <!-- ==================== ADD PRODUCT MODAL ==================== -->
+  <div id="addProductModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-fade-in">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Add Affiliate Product</h2>
+          <p class="text-xs text-slate-500">Saved locally in your browser via localStorage.</p>
+        </div>
+        <button
+          type="button"
+          id="closeModalBtn"
+          class="p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
+          aria-label="Close modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Form -->
+      <form id="addProductForm" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div>
+          <label for="prodTitle" class="block text-xs font-semibold text-slate-700 mb-1">Product Title *</label>
+          <input
+            type="text"
+            id="prodTitle"
+            required
+            placeholder="e.g., Magnetic Building Tiles 100pc Set"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-1">
+            <label for="prodCategory" class="block text-xs font-semibold text-slate-700 mb-1">Category *</label>
+            <select
+              id="prodCategory"
+              required
+              class="w-full px-3 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+            >
+              <option value="Toys">Toys</option>
+              <option value="Hobbies">Hobbies</option>
+              <option value="Home Appliances">Home Appliances</option>
+              <option value="Computers">Computers</option>
+              <option value="Lighting">Lighting</option>
+            </select>
+          </div>
+          <div>
+            <label for="prodPrice" class="block text-xs font-semibold text-slate-700 mb-1">Sale Price ($) *</label>
+            <input
+              type="number"
+              id="prodPrice"
+              required
+              min="0.01"
+              step="0.01"
+              placeholder="24.99"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+          <div>
+            <label for="prodOriginalPrice" class="block text-xs font-semibold text-slate-700 mb-1">Original Price ($)</label>
+            <input
+              type="number"
+              id="prodOriginalPrice"
+              min="0.01"
+              step="0.01"
+              placeholder="39.99"
+              class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="prodImage" class="block text-xs font-semibold text-slate-700 mb-1">Image URL (optional)</label>
+          <input
+            type="url"
+            id="prodImage"
+            placeholder="https://example.com/product-image.jpg"
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+          />
+          <p class="text-[11px] text-slate-400 mt-1">Leave blank to use a clean category placeholder card.</p>
+        </div>
+
+        <div>
+          <label for="prodDescription" class="block text-xs font-semibold text-slate-700 mb-1">Short Description *</label>
+          <textarea
+            id="prodDescription"
+            required
+            rows="2"
+            placeholder="Highlight why this product is a great find..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15 resize-none"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="prodLink" class="block text-xs font-semibold text-slate-700 mb-1">AliExpress Affiliate Link *</label>
+          <input
+            type="url"
+            id="prodLink"
+            required
+            placeholder="https://s.click.aliexpress.com/e/..."
+            class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/15"
+          />
+        </div>
+
+        <!-- Form Actions -->
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button
+            type="button"
+            id="cancelModalBtn"
+            class="px-4 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-full transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 text-sm font-semibold text-white bg-brand hover:bg-brand-hover rounded-full shadow-sm shadow-brand/25 transition-all active:scale-95 cursor-pointer"
+          >
+            Save Product
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-full bg-slate-900 text-white text-sm font-medium shadow-lg items-center gap-2">
+    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toastMessage">Product added!</span>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // Storage key for custom user-added products
+    const STORAGE_KEY = 'pickhub_custom_products_v1';
+
+    // Categories list
+    const CATEGORIES = ['All', 'Toys', 'Hobbies', 'Home Appliances', 'Computers', 'Lighting'];
+
+    // Category color accents for placeholder art
+    const CATEGORY_META = {
+      'Toys': { bg: 'FF6B6B', fg: 'FFFFFF', label: 'Toys' },
+      'Hobbies': { bg: '8B5CF6', fg: 'FFFFFF', label: 'Hobbies' },
+      'Home Appliances': { bg: '0EA5E9', fg: 'FFFFFF', label: 'Appliances' },
+      'Computers': { bg: '1E293B', fg: 'FFFFFF', label: 'Computers' },
+      'Lighting': { bg: 'F59E0B', fg: 'FFFFFF', label: 'Lighting' },
+    };
+
+    // 8 realistic pre-populated sample products across all 5 categories
+    const DEFAULT_PRODUCTS = [
+      {
+        id: 'sample-1',
+        title: 'STEM 100-Piece Magnetic Building Tiles Set',
+        category: 'Toys',
+        price: 26.99,
+        originalPrice: 41.50,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1587654780291-39c9404d746b?auto=format&fit=crop&w=800&q=80',
+        description: 'Colorful translucent magnetic blocks that boost spatial creativity and screen-free play for kids.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-2',
+        title: 'Portable Mini Espresso Maker for Travel & Camping',
+        category: 'Home Appliances',
+        price: 34.49,
+        originalPrice: 54.99,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=800&q=80',
+        description: 'Compact USB-rechargeable espresso brewer compatible with ground coffee and capsules anywhere.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-3',
+        title: 'Wireless RGB Mechanical Keyboard (75% Hot-Swap)',
+        category: 'Computers',
+        price: 48.90,
+        originalPrice: 79.00,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=80',
+        description: 'Tactile gasket-mounted keyboard with Bluetooth 5.1, 2.4GHz dongle, and smooth pre-lubed switches.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-4',
+        title: 'Sunset Projection LED Floor Lamp with Remote',
+        category: 'Lighting',
+        price: 16.75,
+        originalPrice: 28.00,
+        rating: 4.7,
+        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=800&q=80',
+        description: 'Create warm golden-hour ambiance in bedrooms, studios, or living rooms with 16 vibrant color modes.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-5',
+        title: 'DIY Miniature Wooden Book Nook Craft Kit',
+        category: 'Hobbies',
+        price: 29.95,
+        originalPrice: 44.00,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=800&q=80',
+        description: 'Detailed laser-cut bookshelf diorama kit with touch-activated warm LEDs for relaxing weekend builds.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-6',
+        title: 'Ultrasonic Cordless Handheld Desk Vacuum',
+        category: 'Home Appliances',
+        price: 19.99,
+        originalPrice: 32.99,
+        rating: 4.6,
+        image: 'https://images.unsplash.com/photo-1558317374-067fb5f30001?auto=format&fit=crop&w=800&q=80',
+        description: 'Powerful pocket-sized suction cleaner ideal for keyboards, car interiors, and quick kitchen crumbs.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-7',
+        title: '4K Dual-Display USB-C Aluminum Docking Hub',
+        category: 'Computers',
+        price: 27.50,
+        originalPrice: 45.00,
+        rating: 4.8,
+        image: 'https://images.unsplash.com/photo-1625842268584-8f3296236761?auto=format&fit=crop&w=800&q=80',
+        description: '8-in-1 sleek hub featuring 100W PD pass-through charging, Dual HDMI, SD card reader, and Gigabit LAN.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+      {
+        id: 'sample-8',
+        title: 'Smart Monitor Light Bar with Wireless Dimmer',
+        category: 'Lighting',
+        price: 31.20,
+        originalPrice: 52.00,
+        rating: 4.9,
+        image: 'https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=80',
+        description: 'No-glare asymmetric LED desk lamp that clips onto your monitor to reduce eye strain during late work.',
+        affiliateUrl: 'https://www.aliexpress.com/',
+        isCustom: false,
+      },
+    ];
+
+    // App State
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let customProducts = loadCustomProducts();
+
+    // DOM Elements
+    const categoryPillsEl = document.getElementById('categoryPills');
+    const productGridEl = document.getElementById('productGrid');
+    const resultsCountEl = document.getElementById('resultsCount');
+    const emptyStateEl = document.getElementById('emptyState');
+    const searchInputDesktop = document.getElementById('searchInputDesktop');
+    const searchInputMobile = document.getElementById('searchInputMobile');
+    const resetFiltersBtn = document.getElementById('resetFiltersBtn');
+
+    // Modal Elements
+    const modalEl = document.getElementById('addProductModal');
+    const openModalBtn = document.getElementById('openModalBtn');
+    const heroAddBtn = document.getElementById('heroAddBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const cancelModalBtn = document.getElementById('cancelModalBtn');
+    const addProductForm = document.getElementById('addProductForm');
+
+    // Toast Elements
+    const toastEl = document.getElementById('toast');
+    const toastMessageEl = document.getElementById('toastMessage');
+
+    // Load custom products from localStorage safely
+    function loadCustomProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.error('Failed to load custom products:', err);
+        return [];
+      }
+    }
+
+    // Save custom products to localStorage
+    function saveCustomProducts() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(customProducts));
+      } catch (err) {
+        console.error('Failed to save custom products:', err);
+      }
+    }
+
+    // Escape HTML to prevent XSS from user inputs
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Get fallback placeholder URL for a category
+    function getPlaceholderUrl(category) {
+      const meta = CATEGORY_META[category] || { bg: '475569', fg: 'FFFFFF', label: 'Find' };
+      return `https://placehold.co/800x600/${meta.bg}/${meta.fg}?text=${encodeURIComponent(meta.label)}`;
+    }
+
+    // Calculate discount percentage
+    function getDiscountPercent(price, originalPrice) {
+      if (!originalPrice || originalPrice <= price) return 0;
+      return Math.round(((originalPrice - price) / originalPrice) * 100);
+    }
+
+    // Show toast notification
+    function showToast(msg) {
+      toastMessageEl.textContent = msg;
+      toastEl.classList.remove('hidden');
+      toastEl.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toastEl.classList.add('hidden');
+        toastEl.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Render Category Pills
+    function renderCategoryPills() {
+      categoryPillsEl.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = activeCategory === cat;
+        return `
+          <button
+            type="button"
+            data-category="${escapeHtml(cat)}"
+            class="px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
+              isActive
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-white text-slate-600 border border-slate-200 hover:border-slate-300 hover:bg-slate-50'
+            }"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+
+      categoryPillsEl.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.dataset.category;
+          renderCategoryPills();
+          renderProducts();
+        });
+      });
+    }
+
+    // Render Product Grid
+    function renderProducts() {
+      const allProducts = [...customProducts, ...DEFAULT_PRODUCTS];
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = allProducts.filter((item) => {
+        const matchCategory = activeCategory === 'All' || item.category === activeCategory;
+        const matchQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return matchCategory && matchQuery;
+      });
+
+      resultsCountEl.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? 'find' : 'finds'}`;
+
+      if (filtered.length === 0) {
+        productGridEl.innerHTML = '';
+        emptyStateEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyStateEl.classList.add('hidden');
+      productGridEl.innerHTML = filtered.map((item) => {
+        const discount = getDiscountPercent(item.price, item.originalPrice);
+        const fallbackImg = getPlaceholderUrl(item.category);
+        const imgSrc = item.image && item.image.trim() ? item.image.trim() : fallbackImg;
+        const rating = Number(item.rating || 4.8).toFixed(1);
+
+        return `
+          <article class="group bg-white border border-slate-200/90 rounded-2xl overflow-hidden flex flex-col hover:shadow-xl hover:shadow-slate-200/60 hover:-translate-y-1 transition-all duration-300 animate-fade-in">
+            <!-- Image Container -->
+            <div class="relative aspect-[4/3] bg-slate-100 overflow-hidden">
+              <img
+                src="${escapeHtml(imgSrc)}"
+                alt="${escapeHtml(item.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <!-- Discount Badge -->
+              ${
+                discount > 0
+                  ? `<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-brand text-white text-xs font-bold shadow-sm">-${discount}%</span>`
+                  : ''
+              }
+              <!-- Delete Button for Custom Products -->
+              ${
+                item.isCustom
+                  ? `<button
+                      type="button"
+                      data-delete-id="${escapeHtml(item.id)}"
+                      title="Delete custom product"
+                      class="delete-btn absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-red-50 text-slate-500 hover:text-red-600 shadow-sm flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>`
+                  : ''
+              }
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-5 flex-1 flex flex-col">
+              <!-- Category Tag & Rating -->
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                  ${escapeHtml(item.category)}
+                </span>
+                <span class="inline-flex items-center gap-1 text-xs font-semibold text-slate-700">
+                  <svg class="w-3.5 h-3.5 text-amber-400 fill-amber-400" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                  ${rating}
+                </span>
+              </div>
+
+              <!-- Title -->
+              <h3 class="text-base font-bold text-slate-900 leading-snug line-clamp-2 group-hover:text-brand transition-colors">
+                ${escapeHtml(item.title)}
+              </h3>
+
+              <!-- Description -->
+              <p class="mt-2 text-sm text-slate-500 leading-relaxed line-clamp-2 flex-1">
+                ${escapeHtml(item.description)}
+              </p>
+
+              <!-- Pricing & CTA -->
+              <div class="mt-5 pt-4 border-t border-slate-100">
+                <div class="flex items-baseline gap-2 mb-3">
+                  <span class="text-xl font-extrabold text-slate-900">$${Number(item.price).toFixed(2)}</span>
+                  ${
+                    item.originalPrice && item.originalPrice > item.price
+                      ? `<span class="text-sm text-slate-400 line-through">$${Number(item.originalPrice).toFixed(2)}</span>`
+                      : ''
+                  }
+                </div>
+                <a
+                  href="${escapeHtml(item.affiliateUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-sm font-semibold shadow-sm shadow-brand/20 transition-all active:scale-[0.98]"
+                >
+                  Check Price on AliExpress
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      // Attach delete handlers for custom-added products
+      productGridEl.querySelectorAll('.delete-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.deleteId;
+          customProducts = customProducts.filter((p) => p.id !== id);
+          saveCustomProducts();
+          renderProducts();
+          showToast('Product removed.');
+        });
+      });
+    }
+
+    // Modal Controls
+    function openModal() {
+      modalEl.classList.remove('hidden');
+      modalEl.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeModal() {
+      modalEl.classList.add('hidden');
+      modalEl.classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      addProductForm.reset();
+    }
+
+    openModalBtn.addEventListener('click', openModal);
+    heroAddBtn.addEventListener('click', openModal);
+    closeModalBtn.addEventListener('click', closeModal);
+    cancelModalBtn.addEventListener('click', closeModal);
+
+    // Close modal on backdrop click
+    modalEl.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modalEl.classList.contains('hidden')) closeModal();
+    });
+
+    // Handle Add Product Form Submit
+    addProductForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('prodTitle').value.trim();
+      const category = document.getElementById('prodCategory').value;
+      const price = parseFloat(document.getElementById('prodPrice').value);
+      const originalPriceRaw = document.getElementById('prodOriginalPrice').value;
+      const originalPrice = originalPriceRaw ? parseFloat(originalPriceRaw) : null;
+      const image = document.getElementById('prodImage').value.trim();
+      const description = document.getElementById('prodDescription').value.trim();
+      const affiliateUrl = document.getElementById('prodLink').value.trim();
+
+      const newProduct = {
+        id: 'custom-' + Date.now(),
+        title,
+        category,
+        price,
+        originalPrice,
+        rating: 4.9,
+        image,
+        description,
+        affiliateUrl,
+        isCustom: true,
+      };
+
+      customProducts.unshift(newProduct);
+      saveCustomProducts();
+
+      // Switch to All or the matching category so user sees it immediately
+      activeCategory = 'All';
+      searchQuery = '';
+      searchInputDesktop.value = '';
+      searchInputMobile.value = '';
+
+      renderCategoryPills();
+      renderProducts();
+      closeModal();
+      showToast('Affiliate product added!');
+    });
+
+    // Live Search Sync (Desktop & Mobile)
+    function handleSearchInput(val) {
+      searchQuery = val;
+      if (searchInputDesktop.value !== val) searchInputDesktop.value = val;
+      if (searchInputMobile.value !== val) searchInputMobile.value = val;
+      renderProducts();
+    }
+
+    searchInputDesktop.addEventListener('input', (e) => handleSearchInput(e.target.value));
+    searchInputMobile.addEventListener('input', (e) => handleSearchInput(e.target.value));
+
+    resetFiltersBtn.addEventListener('click', () => {
+      activeCategory = 'All';
+      handleSearchInput('');
+      renderCategoryPills();
+    });
+
+    // Set current year in footer
+    document.getElementById('yearSpan').textContent = new Date().getFullYear();
+
+    // Initial render
+    renderCategoryPills();
+    renderProducts();
+  </script>
+</body>
+</html>
+```

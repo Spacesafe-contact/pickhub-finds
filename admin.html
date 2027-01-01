@@ -243,4 +243,419 @@
         <div id="pickerStrip" class="picker-strip"></div>
       </div>
 
-      <!--
+      <!-- Edit / Add Form -->
+      <div class="panel">
+        <h2 id="formTitle">Add / Edit Product</h2>
+        <div class="grid-form">
+          <div>
+            <label for="fId">ID (unique, e.g. p1)</label>
+            <input id="fId" type="text" placeholder="p9" />
+          </div>
+          <div>
+            <label for="fCategory">Category</label>
+            <select id="fCategory">
+              <option>Toys</option>
+              <option>Hobbies</option>
+              <option>Home Appliances</option>
+              <option>Computers</option>
+              <option>Lighting</option>
+            </select>
+          </div>
+          <div>
+            <label for="fTitle">Title</label>
+            <input id="fTitle" type="text" placeholder="Product title" />
+          </div>
+          <div>
+            <label for="fPrice">Price</label>
+            <input id="fPrice" type="text" placeholder="$24.99" />
+          </div>
+          <div>
+            <label for="fCompare">Compare-at Price (optional)</label>
+            <input id="fCompare" type="text" placeholder="$39.99" />
+          </div>
+          <div>
+            <label for="fRating">Rating (optional)</label>
+            <input id="fRating" type="text" placeholder="4.8" />
+          </div>
+          <div class="full">
+            <label for="fUrl">AliExpress Affiliate URL</label>
+            <input id="fUrl" type="url" placeholder="https://www.aliexpress.com/..." />
+          </div>
+          <div class="full">
+            <label for="fDesc">Description</label>
+            <textarea id="fDesc" placeholder="Short product description..."></textarea>
+          </div>
+
+          <div class="full">
+            <label>Slide Images (2, 5, 10+ photos — no cap)</label>
+            <div class="row">
+              <input id="filePicker" type="file" accept="image/*" multiple style="max-width:340px;" />
+              <input id="urlInput" type="url" placeholder="Or paste an image URL..." style="flex:1 1 220px;" />
+              <button id="addUrlBtn" type="button">Add URL</button>
+              <button id="clearImgsBtn" type="button">Clear Slides</button>
+            </div>
+            <div id="thumbs" class="thumbs"></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <button id="saveBtn" class="primary" type="button">Save Product</button>
+          <button id="cancelEditBtn" type="button">Clear Form</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+      </div>
+
+      <div class="list" id="productList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '1234'; // Change before deploying
+    const STORAGE_KEY = 'pickhub_products_v3';
+    const CATEGORIES = ['Toys', 'Hobbies', 'Home Appliances', 'Computers', 'Lighting'];
+
+    const DEFAULT_PRODUCTS = [
+      { id: 'p1', title: 'Magnetic Building Tiles Set', category: 'Toys', price: '$26.99', compareAt: '$39.99', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Translucent STEM tiles for creative 3D builds.' },
+      { id: 'p2', title: 'Precision Hobby Craft Toolkit', category: 'Hobbies', price: '$18.40', compareAt: '$27.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Trimming blades, tweezers, and sanding sticks for model kits.' },
+      { id: 'p3', title: 'Cordless Desk & Counter Vacuum', category: 'Home Appliances', price: '$15.90', compareAt: '$24.50', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Compact USB-rechargeable suction for crumbs and dust.' },
+      { id: 'p4', title: 'Low-Profile Wireless Keyboard', category: 'Computers', price: '$32.00', compareAt: '$45.00', rating: '4.8', images: [], url: 'https://www.aliexpress.com', description: 'Quiet dual-mode typing deck for laptops and tablets.' },
+      { id: 'p5', title: 'Asymmetric Monitor Light Bar', category: 'Lighting', price: '$24.99', compareAt: '$38.00', rating: '4.9', images: [], url: 'https://www.aliexpress.com', description: 'Glare-free desk illumination with stepless dimming.' },
+      { id: 'p6', title: 'Mini Desk Air Purifier', category: 'Home Appliances', price: '$21.50', compareAt: '$31.00', rating: '4.5', images: [], url: 'https://www.aliexpress.com', description: 'Whisper-quiet filtration for workspaces and bedrooms.' },
+      { id: 'p7', title: 'Aluminum Laptop Riser Stand', category: 'Computers', price: '$19.25', compareAt: '$29.00', rating: '4.7', images: [], url: 'https://www.aliexpress.com', description: 'Ergonomic angle with open airflow underneath.' },
+      { id: 'p8', title: 'Rechargeable Sunset Projection Lamp', category: 'Lighting', price: '$13.80', compareAt: '$22.00', rating: '4.6', images: [], url: 'https://www.aliexpress.com', description: 'Warm ambient glow for shelves, studios, and bedrooms.' }
+    ];
+
+    function normalizeProduct(p, idx) {
+      let imgs = [];
+      if (Array.isArray(p.images)) {
+        imgs = p.images.filter((x) => typeof x === 'string' && x.length > 0);
+      } else if (Array.isArray(p.media)) {
+        imgs = p.media
+          .filter((m) => m && m.type !== 'video' && typeof m.url === 'string' && m.url.length > 0)
+          .map((m) => m.url);
+      } else if (typeof p.image === 'string' && p.image.length > 0) {
+        imgs = [p.image];
+      }
+      return {
+        id: p.id || `p${idx + 1}`,
+        title: p.title || 'Untitled Product',
+        category: CATEGORIES.includes(p.category) ? p.category : 'Hobbies',
+        price: p.price || '',
+        compareAt: p.compareAt || '',
+        rating: p.rating || '',
+        images: imgs,
+        url: p.url || 'https://www.aliexpress.com',
+        description: p.description || ''
+      };
+    }
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.length) return parsed.map(normalizeProduct);
+      } catch {}
+      return DEFAULT_PRODUCTS.map(normalizeProduct);
+    }
+
+    let products = loadProducts();
+    let draftImages = [];
+    let editingOriginalId = null;
+
+    function saveProducts(msg = 'Saved to browser storage.') {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
+        setStatus(msg);
+      } catch {
+        setStatus('Storage limit reached (too many large photos). Export products.json or use image URLs.', true);
+      }
+    }
+
+    function setStatus(text, isError = false) {
+      const el = document.getElementById('statusMsg');
+      el.style.color = isError ? 'var(--danger)' : 'var(--ok)';
+      el.textContent = text;
+    }
+
+    function compressImage(file, maxWidth = 960, quality = 0.8) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxWidth / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderPicker() {
+      const strip = document.getElementById('pickerStrip');
+      strip.innerHTML = products.map((p) => {
+        const cover = p.images[0] || '';
+        const isActive = editingOriginalId === p.id;
+        return `
+          <button type="button" class="pick-tile ${isActive ? 'active' : ''}" data-pick="${p.id}">
+            ${cover ? `<img src="${cover}" alt="${p.title}" />` : `<div class="pick-empty">No photo</div>`}
+            <div class="pick-meta"><span>${p.id}</span><span>${p.images.length} img</span></div>
+            <div class="pick-title">${p.title}</div>
+          </button>
+        `;
+      }).join('');
+      strip.querySelectorAll('[data-pick]').forEach((btn) => {
+        btn.onclick = () => {
+          const prod = products.find((x) => x.id === btn.dataset.pick);
+          if (prod) loadIntoForm(prod, false);
+        };
+      });
+    }
+
+    function renderThumbs() {
+      const el = document.getElementById('thumbs');
+      if (!draftImages.length) {
+        el.innerHTML = '<span class="muted">No slide images attached yet.</span>';
+        return;
+      }
+      el.innerHTML = draftImages.map((src, i) => `
+        <div class="thumb">
+          <img src="${src}" alt="Slide ${i + 1}" />
+          <div class="thumb-bar">
+            <span>${i + 1}/${draftImages.length}</span>
+            <span style="display:flex;gap:3px;">
+              ${i > 0 ? `<button type="button" data-cover="${i}" title="Make cover">Top</button>` : ''}
+              <button type="button" data-rm="${i}" title="Remove">x</button>
+            </span>
+          </div>
+        </div>
+      `).join('');
+      el.querySelectorAll('[data-cover]').forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.cover);
+          const [picked] = draftImages.splice(idx, 1);
+          draftImages.unshift(picked);
+          renderThumbs();
+        };
+      });
+      el.querySelectorAll('[data-rm]').forEach((btn) => {
+        btn.onclick = () => {
+          draftImages.splice(Number(btn.dataset.rm), 1);
+          renderThumbs();
+        };
+      });
+    }
+
+    function clearForm() {
+      editingOriginalId = null;
+      document.getElementById('formTitle').textContent = 'Add Product';
+      document.getElementById('fId').value = `p${products.length + 1}`;
+      document.getElementById('fCategory').value = 'Toys';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fCompare').value = '';
+      document.getElementById('fRating').value = '';
+      document.getElementById('fUrl').value = 'https://www.aliexpress.com';
+      document.getElementById('fDesc').value = '';
+      draftImages = [];
+      renderThumbs();
+      renderPicker();
+    }
+
+    function loadIntoForm(prod, shouldScroll = true) {
+      editingOriginalId = prod.id;
+      document.getElementById('formTitle').textContent = `Editing: ${prod.title}`;
+      document.getElementById('fId').value = prod.id;
+      document.getElementById('fCategory').value = prod.category;
+      document.getElementById('fTitle').value = prod.title;
+      document.getElementById('fPrice').value = prod.price;
+      document.getElementById('fCompare').value = prod.compareAt;
+      document.getElementById('fRating').value = prod.rating;
+      document.getElementById('fUrl').value = prod.url;
+      document.getElementById('fDesc').value = prod.description;
+      draftImages = [...prod.images];
+      renderThumbs();
+      renderPicker();
+      if (shouldScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderList() {
+      const el = document.getElementById('productList');
+      el.innerHTML = products.map((p) => {
+        const previewImgs = p.images.slice(0, 3);
+        const extra = p.images.length - previewImgs.length;
+        return `
+          <div class="item">
+            <div class="item-left">
+              <div class="item-thumbs">
+                ${previewImgs.length
+                  ? previewImgs.map((src, i) => `<img src="${src}" alt="${p.title} ${i + 1}" />`).join('')
+                  : `<div class="pick-empty" style="width:64px;height:52px;">0 img</div>`}
+                ${extra > 0 ? `<span class="more-badge">+${extra}</span>` : ''}
+              </div>
+              <div>
+                <strong>${p.title}</strong> <span class="muted">(${p.id})</span>
+                <div class="muted">${p.category} · ${p.price || 'No price'} · ${p.images.length} slide photo(s)</div>
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" data-upload="${p.id}">Upload Slides</button>
+              <button type="button" data-edit="${p.id}">Edit</button>
+              <button type="button" class="danger" data-del="${p.id}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      el.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.onclick = () => {
+          const prod = products.find((x) => x.id === btn.dataset.edit);
+          if (prod) loadIntoForm(prod, true);
+        };
+      });
+      el.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.onclick = () => {
+          products = products.filter((x) => x.id !== btn.dataset.del);
+          saveProducts('Deleted product.');
+          renderPicker();
+          renderList();
+        };
+      });
+      el.querySelectorAll('[data-upload]').forEach((btn) => {
+        btn.onclick = () => uploadImagesToProduct(btn.dataset.upload, { replace: false });
+      });
+    }
+
+    function uploadImagesToProduct(productId, { replace = false } = {}) {
+      return new Promise((resolve) => {
+        const prod = products.find((x) => x.id === productId);
+        if (!prod) {
+          console.error('Unknown product ID:', productId);
+          return resolve([]);
+        }
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.multiple = true;
+        input.onchange = async () => {
+          const files = Array.from(input.files || []);
+          const encoded = await Promise.all(files.map((f) => compressImage(f)));
+          prod.images = replace ? encoded : [...prod.images, ...encoded];
+          saveProducts(`Added ${encoded.length} photo(s) to ${prod.id} (total: ${prod.images.length}).`);
+          renderPicker();
+          renderList();
+          if (editingOriginalId === prod.id) {
+            draftImages = [...prod.images];
+            renderThumbs();
+          }
+          resolve(prod.images);
+        };
+        input.click();
+      });
+    }
+
+    window.pickhubAdmin = {
+      uploadImages: uploadImagesToProduct,
+      listIds: () => products.map((p) => ({ id: p.id, title: p.title, slides: p.images.length }))
+    };
+
+    document.getElementById('unlockBtn').onclick = () => {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (pin === ADMIN_PIN) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('dashboard').classList.remove('hidden');
+        clearForm();
+        renderList();
+      } else {
+        document.getElementById('lockError').textContent = 'Incorrect PIN.';
+      }
+    };
+
+    document.getElementById('newProdBtn').onclick = clearForm;
+
+    document.getElementById('filePicker').onchange = async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const encoded = await Promise.all(files.map((f) => compressImage(f)));
+      draftImages.push(...encoded);
+      renderThumbs();
+      e.target.value = '';
+    };
+
+    document.getElementById('addUrlBtn').onclick = () => {
+      const u = document.getElementById('urlInput').value.trim();
+      if (!u) return;
+      draftImages.push(u);
+      document.getElementById('urlInput').value = '';
+      renderThumbs();
+    };
+
+    document.getElementById('clearImgsBtn').onclick = () => {
+      draftImages = [];
+      renderThumbs();
+    };
+
+    document.getElementById('saveBtn').onclick = () => {
+      const id = (document.getElementById('fId').value.trim() || `p${Date.now()}`);
+      const item = normalizeProduct({
+        id,
+        category: document.getElementById('fCategory').value,
+        title: document.getElementById('fTitle').value.trim() || 'Untitled Product',
+        price: document.getElementById('fPrice').value.trim(),
+        compareAt: document.getElementById('fCompare').value.trim(),
+        rating: document.getElementById('fRating').value.trim(),
+        url: document.getElementById('fUrl').value.trim() || 'https://www.aliexpress.com',
+        description: document.getElementById('fDesc').value.trim(),
+        images: [...draftImages]
+      });
+
+      const idx = products.findIndex((x) => x.id === (editingOriginalId || id));
+      if (idx >= 0) products[idx] = item;
+      else products.push(item);
+
+      saveProducts(`Saved "${item.title}" with ${item.images.length} slide photo(s).`);
+      clearForm();
+      renderList();
+    };
+
+    document.getElementById('cancelEditBtn').onclick = clearForm;
+
+    document.getElementById('exportBtn').onclick = () => {
+      const json = JSON.stringify(products, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'products.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Downloaded products.json — commit it to GitHub root to publish live.');
+    };
+
+    document.getElementById('copyBtn').onclick = async () => {
+      const json = JSON.stringify(products, null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        setStatus('Copied products.json to clipboard.');
+      } catch {
+        setStatus('Clipboard blocked — use Download products.json.', true);
+      }
+    };
+
+    document.getElementById('resetBtn').onclick = () => {
+      products = DEFAULT_PRODUCTS.map(normalizeProduct);
+      saveProducts('Reset to default catalog.');
+      clearForm();
+      renderList();
+    };
+  </script>
+</body>
+</html>
